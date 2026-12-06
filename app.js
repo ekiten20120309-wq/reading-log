@@ -287,5 +287,8 @@
       if (data.session?.user) loadUserData(data.session.user);
     }).catch(err => { console.error(err); $("auth-note").textContent = "ログイン状態を確認できませんでした。ページを再読み込みしてください。"; });
   }
-  if("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("./sw.js").catch(()=>{});
-})();
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+  navigator.serviceWorker.getRegistrations().then(registrations => {
+    registrations.forEach(registration => registration.unregister());
+  });
+}
