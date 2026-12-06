@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#243b53">
+  <meta name="description" content="本の登録、読書記録、所有本と購入予定を管理するReading Log">
+  <title>Reading Log - 読書管理</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="toast" class="toast" role="status"></div>
+  <section id="auth-screen" class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand-mark">RL</div>
+      <p class="eyebrow">YOUR PERSONAL LIBRARY</p>
+      <h1>Reading Log</h1>
+      <p class="muted">読書の記録を、ひとつずつ。</p>
+      <div class="auth-tabs">
+        <button class="tab active" id="login-mode">ログイン</button>
+        <button class="tab" id="signup-mode">新規登録</button>
+      </div>
+      <form id="auth-form">
+        <label>メールアドレス<input id="auth-email" type="email" autocomplete="email" required></label>
+        <label>パスワード<input id="auth-password" type="password" autocomplete="current-password" minlength="6" required></label>
+        <button class="primary full" id="auth-submit">ログイン</button>
+      </form>
+      <p class="small muted">登録したデータはログインしたアカウントごとに保存されます。</p>
+    </div>
+  </section>
+
+  <div id="app" class="app-shell hidden">
+    <aside class="sidebar">
+      <div class="brand"><span class="brand-mark small-mark">RL</span><div><b>Reading Log</b><small>PERSONAL LIBRARY</small></div></div>
+      <nav id="main-nav">
+        <button class="nav-item active" data-view="dashboard">⌂ <span>ホーム</span></button>
+        <button class="nav-item" data-view="books">▤ <span>本棚</span></button>
+        <button class="nav-item" data-view="owned">▣ <span>所有本リスト</span></button>
+        <button class="nav-item" data-view="wishlist">＋ <span>購入予定</span></button>
+        <button class="nav-item" data-view="records">▥ <span>読書記録</span></button>
+        <button class="nav-item" data-view="stats">◷ <span>統計</span></button>
+        <button class="nav-item" data-view="settings">⚙ <span>設定</span></button>
+      </nav>
+      <div class="sidebar-bottom"><div id="side-user" class="small muted"></div><button id="logout" class="ghost full">ログアウト</button></div>
+    </aside>
+
+    <main class="main">
+      <header class="topbar"><div><p class="eyebrow" id="page-kicker">OVERVIEW</p><h1 id="page-title">ホーム</h1></div><div class="top-actions"><span id="sync-state" class="sync-pill">同期準備中</span><button class="avatar" id="profile-shortcut">RL</button></div></header>
+
+      <section class="view active" id="view-dashboard">
+        <div class="welcome-panel"><div><p class="eyebrow light">KEEP YOUR STORY</p><h2>読書の軌跡を、ここに。</h2><p>読んだ本も、これから出会う本も。</p></div><div class="welcome-decoration">読</div></div>
+        <div class="stat-grid" id="dashboard-stats"></div>
+        <div class="section-head"><div><p class="eyebrow">RECENT ACTIVITY</p><h2>最近の読書記録</h2></div><button class="text-button" data-goto="records">すべて見る →</button></div>
+        <div id="recent-records" class="card-list"></div>
+      </section>
+
+      <section class="view" id="view-books">
+        <div class="toolbar"><div class="segmented"><button class="active" data-book-view="series">シリーズ表示</button><button data-book-view="individual">個別表示</button></div><button class="primary" id="add-book-open">＋ 本を登録</button><button class="secondary" id="bulk-open">シリーズ一括登録</button></div>
+        <div class="filters"><input id="book-search" placeholder="作品名・作者・巻数で検索"><select id="book-status-filter"><option value="">読書状況：すべて</option><option>未読</option><option>読書中</option><option>読了</option></select><select id="book-category-filter"><option value="">分類：すべて</option><option value="normal">通常巻</option><option value="side">番外編</option><option value="bonus">特典小説</option></select><select id="book-sort"><option value="title">作品名順</option><option value="author">作者順</option><option value="volume">巻数順</option><option value="created">登録日順</option></select></div>
+        <div id="books-list" class="card-list"></div>
+      </section>
+
+      <section class="view" id="view-owned">
+        <div class="toolbar"><div><p class="muted">手元にある本をシリーズごとに整理。</p></div><button class="primary" id="owned-add">＋ 所有本を登録</button></div>
+        <div class="filters"><input id="owned-search" placeholder="所有本を検索"><select id="owned-filter"><option value="owned">所有している本</option><option value="all">すべての本</option></select></div>
+        <div id="owned-list" class="card-list"></div>
+      </section>
+
+      <section class="view" id="view-wishlist">
+        <div class="toolbar"><p class="muted">まだ所有していない本の購入予定を管理。</p><button class="primary" id="wishlist-add">＋ 購入予定を追加</button><button class="secondary" id="wishlist-bulk">シリーズ一括追加</button></div>
+        <div class="filters"><input id="wishlist-search" placeholder="作品名・作者で検索"><select id="wishlist-priority"><option value="">優先度：すべて</option><option value="高">高</option><option value="中">中</option><option value="低">低</option></select><select id="wishlist-sort"><option value="manual">手動順</option><option value="priority">優先度順</option><option value="title">作品名順</option></select></div>
+        <div id="wishlist-list" class="card-list"></div>
+      </section>
+
+      <section class="view" id="view-records">
+        <div class="toolbar"><p class="muted">日々の読書量を記録。</p><button class="primary" id="add-record-open">＋ 読書を記録</button></div>
+        <div id="records-list" class="card-list"></div>
+      </section>
+
+      <section class="view" id="view-stats">
+        <div class="stat-grid" id="stats-summary"></div>
+        <div class="panel"><p class="eyebrow">MONTHLY</p><h2>月別読書ページ数</h2><div id="monthly-chart" class="bar-chart"></div></div>
+        <div class="panel"><p class="eyebrow">READING STATUS</p><h2>読書状況</h2><div id="status-breakdown"></div></div>
+      </section>
+
+      <section class="view" id="view-settings">
+        <div class="settings-grid">
+          <div class="panel"><p class="eyebrow">PROFILE</p><h2>プロフィール</h2><form id="profile-form"><label>表示名<input id="display-name" maxlength="40" placeholder="表示名"></label><label>プロフィール画像URL<input id="avatar-url" type="url" placeholder="https://..."></label><div class="row"><button class="primary">保存</button><button type="button" class="secondary" id="avatar-clear">画像を削除</button></div></form><p class="small muted">画像URL方式です。公開範囲や画像の利用条件に注意して設定してください。</p></div>
+          <div class="panel"><p class="eyebrow">READING SETTINGS</p><h2>読書設定</h2><label>1ページあたりの推定文字数<input id="default-cpp" type="number" min="1" max="10000"></label><button class="primary" id="save-settings">設定を保存</button></div>
+          <div class="panel"><p class="eyebrow">BACKUP</p><h2>データのバックアップ</h2><p class="muted">JSON形式で端末に保存できます。復元前には現在のデータを自動でダウンロードします。</p><div class="row wrap"><button class="primary" id="export-data">バックアップをダウンロード</button><label class="file-button">バックアップから復元<input id="import-file" type="file" accept="application/json"></label></div></div>
+          <div class="panel"><p class="eyebrow">ACCOUNT</p><h2>アカウント</h2><p class="muted">アカウント削除は、本人確認とサーバー側の安全な処理が必要なため、この画面からは実行できません。</p><button class="danger-outline" id="delete-account-info">アカウント削除について</button></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="modal">
+    <form id="modal-form" method="dialog">
+      <div class="modal-head"><div><p class="eyebrow" id="modal-kicker">EDIT</p><h2 id="modal-title">登録</h2></div><button type="button" class="icon-button" id="modal-close">×</button></div>
+      <div id="modal-content"></div>
+      <div class="modal-actions"><button type="button" class="secondary" id="modal-cancel">キャンセル</button><button class="primary" id="modal-save">保存</button></div>
+    </form>
+  </dialog>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="config.js"></script>
+  <script src="app.js?v=300"></script>
+</body>
+</html>
